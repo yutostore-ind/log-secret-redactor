@@ -99,6 +99,16 @@ function redact(text) {
   return emailed.replace(/\b\d{4}(?:[- ]?\d{4}){3}\b/g, '[CARD]');
 }
 
-const inputName = readdirSync('/input')[0];
-const input = readFileSync('/input/' + inputName, 'latin1');
-writeFileSync('/output/' + inputName.replace(/\.in$/, '.out'), redact(input), 'latin1');
+let inputName;
+try {
+  inputName = readdirSync('/input')[0];
+} catch {
+  inputName = undefined;
+}
+if (inputName !== undefined) {
+  const input = readFileSync('/input/' + inputName, 'latin1');
+  writeFileSync('/output/' + inputName.replace(/\.in$/, '.out'), redact(input), 'latin1');
+} else {
+  // No /input file: the listing's sample check pipes stdin instead.
+  process.stdout.write(Buffer.from(redact(readFileSync(0, 'latin1')), 'latin1'));
+}
